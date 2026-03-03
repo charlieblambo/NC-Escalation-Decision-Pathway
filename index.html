@@ -3,381 +3,111 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NC Escalation Decision Pathway — Camera Module Void</title>
+<title>NC Escalation Decision Pathway</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f6f8;--surface:#fff;--border:#dde1e9;--text:#1a1d23;--muted:#6b7280;
+  --blue:#1d6fa4;--blue-light:#e8f2f9;
+  --amber:#b45309;--amber-light:#fef3c7;
+  --green:#166534;--green-light:#dcfce7;
+  --red:#991b1b;--red-light:#fee2e2;
+  --purple:#5b21b6;--purple-light:#ede9fe;
+  --gray-light:#f1f3f6;
+}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);padding:32px 24px 80px;min-height:100vh}
 
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+.page-header{max-width:940px;margin:0 auto 28px;border-bottom:2px solid var(--border);padding-bottom:18px}
+.page-header .label{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.page-header h1{font-size:21px;font-weight:600;line-height:1.3}
+.page-header p{margin-top:7px;font-size:13px;color:var(--muted);max-width:640px;line-height:1.6}
 
-  :root {
-    --bg: #f5f6f8;
-    --surface: #ffffff;
-    --border: #dde1e9;
-    --text: #1a1d23;
-    --muted: #6b7280;
-    --mono: #4b5563;
-    --blue: #1d6fa4;
-    --blue-light: #e8f2f9;
-    --amber: #b45309;
-    --amber-light: #fef3c7;
-    --green: #166534;
-    --green-light: #dcfce7;
-    --red: #991b1b;
-    --red-light: #fee2e2;
-    --purple: #5b21b6;
-    --purple-light: #ede9fe;
-    --gray-light: #f1f3f6;
-  }
+.threshold-bar{max-width:940px;margin:0 auto 28px;background:var(--amber-light);border:1.5px solid #fbbf24;border-left:5px solid var(--amber);border-radius:6px;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.threshold-bar .ticon{font-size:18px;flex-shrink:0}
+.threshold-bar .ttext{flex:1;min-width:200px}
+.threshold-bar .ttext strong{font-size:13px;font-weight:600;color:var(--amber);display:block;margin-bottom:2px}
+.threshold-bar .ttext span{font-size:12px;color:#78350f}
+.threshold-edit{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.threshold-edit label{font-size:12px;font-family:'IBM Plex Mono',monospace;color:var(--amber);white-space:nowrap}
+.threshold-edit input{width:72px;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;border:1.5px solid #fbbf24;border-radius:4px;padding:4px 8px;background:#fffbeb;color:var(--amber);text-align:center}
+.threshold-edit input:focus{outline:none;border-color:var(--amber)}
 
-  body {
-    font-family: 'IBM Plex Sans', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    padding: 32px 24px 64px;
-    min-height: 100vh;
-  }
+.pathway{max-width:940px;margin:0 auto;display:flex;flex-direction:column;gap:0}
 
-  .page-header {
-    max-width: 900px;
-    margin: 0 auto 36px;
-    border-bottom: 2px solid var(--border);
-    padding-bottom: 20px;
-  }
+.layer{background:var(--surface);border:1.5px solid var(--border);border-radius:8px;position:relative;transition:box-shadow .2s}
+.layer:hover{box-shadow:0 3px 14px rgba(0,0,0,.07)}
+.layer-header{display:flex;align-items:flex-start;gap:12px;padding:14px 16px}
+.layer-badge{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;flex-shrink:0;margin-top:2px}
+.layer-main{flex:1;display:flex;flex-direction:column;gap:6px}
+.layer-top-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.layer-title-input{font-size:14px;font-weight:600;color:var(--text);border:none;background:transparent;flex:1;min-width:160px;padding:0;line-height:1.2;font-family:'IBM Plex Sans',sans-serif}
+.layer-title-input:focus{outline:none;border-bottom:1.5px solid var(--blue)}
+.layer-subtitle-input{font-size:12px;color:var(--muted);border:none;background:transparent;width:100%;padding:0;line-height:1.4;font-family:'IBM Plex Sans',sans-serif}
+.layer-subtitle-input:focus{outline:none;border-bottom:1px dashed var(--muted)}
+.layer-title-input::placeholder,.layer-subtitle-input::placeholder{color:#c4c9d4}
+.layer-controls{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto}
+.status-select{font-size:11px;font-family:'IBM Plex Mono',monospace;border-radius:3px;padding:3px 7px;border:1.5px solid;cursor:pointer;font-weight:500;appearance:none;-webkit-appearance:none}
+.s-known{background:var(--blue-light);color:var(--blue);border-color:#93c5fd}
+.s-pending{background:var(--amber-light);color:var(--amber);border-color:#fbbf24}
+.s-testing{background:var(--purple-light);color:var(--purple);border-color:#c4b5fd}
+.del-btn{width:22px;height:22px;border-radius:4px;border:1.5px solid #fca5a5;background:#fee2e2;color:#991b1b;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1}
+.del-btn:hover{background:#fecaca}
 
-  .page-header .label {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 6px;
-  }
+.layer-body{padding:0 16px 14px 50px;display:grid;grid-template-columns:1fr 1fr;gap:8px 20px}
+.field label{display:block;font-size:11px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.08em;color:#9ca3af;margin-bottom:3px}
+.rate-row{display:flex;align-items:center;gap:6px}
+.rate-input{width:84px;font-family:'IBM Plex Mono',monospace;font-size:13px;border:1.5px solid var(--border);border-radius:4px;padding:4px 8px;color:var(--text);background:#fff}
+.rate-input:focus{outline:none;border-color:var(--blue)}
+.rate-unit{font-size:12px;color:var(--muted)}
+.source-input{width:100%;font-size:12px;border:1.5px solid var(--border);border-radius:4px;padding:4px 8px;color:var(--text);background:#fff;font-family:'IBM Plex Sans',sans-serif}
+.source-input:focus{outline:none;border-color:var(--blue)}
+.note-input{grid-column:1/-1;width:100%;font-size:12px;color:var(--muted);border:1px dashed #d1d5db;border-radius:4px;padding:5px 8px;font-family:'IBM Plex Sans',sans-serif;font-style:italic;background:var(--gray-light);resize:vertical;min-height:36px}
+.note-input:focus{outline:none;border-color:var(--blue);background:#fff}
 
-  .page-header h1 {
-    font-size: 22px;
-    font-weight: 600;
-    color: var(--text);
-    line-height: 1.3;
-  }
+.connector{display:flex;flex-direction:column;align-items:center;padding:3px 0}
+.connector-line{width:2px;height:16px;background:var(--border)}
+.connector-input{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);background:var(--bg);border:1.5px solid var(--border);border-radius:4px;padding:3px 10px;min-width:240px;text-align:center}
+.connector-input:focus{outline:none;border-color:var(--blue)}
 
-  .page-header p {
-    margin-top: 8px;
-    font-size: 13.5px;
-    color: var(--muted);
-    max-width: 640px;
-    line-height: 1.6;
-  }
+.add-layer-wrap{max-width:940px;margin:16px auto 0;display:flex;justify-content:center}
+.add-btn{display:flex;align-items:center;gap:8px;padding:9px 20px;border:1.5px dashed var(--border);border-radius:6px;background:transparent;color:var(--muted);font-size:13px;font-family:'IBM Plex Sans',sans-serif;cursor:pointer;transition:all .15s}
+.add-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light)}
 
-  /* ── THRESHOLD BANNER ─────────────────── */
-  .threshold-banner {
-    max-width: 900px;
-    margin: 0 auto 32px;
-    background: var(--amber-light);
-    border: 1.5px solid #fbbf24;
-    border-left: 5px solid var(--amber);
-    border-radius: 6px;
-    padding: 14px 18px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
+.calc-chain{max-width:940px;margin:24px auto 0;background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:18px 22px}
+.calc-chain h3{font-size:11px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:14px}
+.chain{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.chain-item{background:var(--gray-light);border:1.5px solid var(--border);border-radius:6px;padding:8px 12px;text-align:center;min-width:100px}
+.ci-label{font-size:11px;color:var(--muted);margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px}
+.ci-val{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;color:var(--text)}
+.ci-val.tbd{color:var(--amber);font-size:11px}
+.chain-op{font-size:18px;color:var(--muted);font-weight:300}
+.chain-result{background:var(--blue-light);border:1.5px solid #93c5fd;border-radius:6px;padding:8px 14px;text-align:center;min-width:130px}
+.chain-result .ci-label{color:var(--blue)}
+.chain-result .ci-val{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;color:var(--blue)}
+#verdict{margin-top:12px;font-size:12.5px;color:var(--muted);font-style:italic;line-height:1.6}
 
-  .threshold-banner .icon {
-    font-size: 20px;
-    flex-shrink: 0;
-  }
+.decision-row{max-width:940px;margin:14px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.outcome{border-radius:8px;padding:14px 16px;border:1.5px solid}
+.outcome.escalate{background:var(--red-light);border-color:#fca5a5}
+.outcome.hold{background:var(--green-light);border-color:#86efac}
+.outcome .out-header{font-size:12px;font-weight:600;letter-spacing:.04em;margin-bottom:5px}
+.outcome.escalate .out-header{color:var(--red)}
+.outcome.hold .out-header{color:var(--green)}
+.outcome p{font-size:12px;color:var(--muted);line-height:1.6}
 
-  .threshold-banner .text strong {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--amber);
-    display: block;
-    margin-bottom: 2px;
-  }
+.save-indicator{position:fixed;bottom:18px;right:22px;font-family:'IBM Plex Mono',monospace;font-size:11px;padding:5px 12px;border-radius:4px;background:#1a1d23;color:#fff;opacity:0;transition:opacity .3s;pointer-events:none}
+.save-indicator.show{opacity:1}
 
-  .threshold-banner .text span {
-    font-size: 12.5px;
-    color: #78350f;
-  }
-
-  /* ── MAIN LAYOUT ──────────────────────── */
-  .pathway {
-    max-width: 900px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-  }
-
-  /* ── LAYER CARD ───────────────────────── */
-  .layer {
-    background: var(--surface);
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-    overflow: visible;
-    position: relative;
-    transition: box-shadow 0.2s;
-  }
-
-  .layer:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
-
-  .layer-header {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 16px 20px;
-    cursor: pointer;
-    user-select: none;
-  }
-
-  .layer-badge {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 12px;
-    font-weight: 600;
-    flex-shrink: 0;
-  }
-
-  .layer-title-block { flex: 1; }
-
-  .layer-title {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text);
-    line-height: 1.2;
-  }
-
-  .layer-subtitle {
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-
-  .layer-value {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 13px;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 4px;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-
-  .layer-body {
-    padding: 0 20px 18px 62px;
-    font-size: 13px;
-    color: var(--muted);
-    line-height: 1.65;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px 24px;
-  }
-
-  .layer-body .note {
-    grid-column: 1 / -1;
-    font-style: italic;
-    font-size: 12px;
-    color: #9ca3af;
-    margin-top: 2px;
-  }
-
-  .field label {
-    display: block;
-    font-size: 11px;
-    font-family: 'IBM Plex Mono', monospace;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #9ca3af;
-    margin-bottom: 3px;
-  }
-
-  .field span {
-    font-size: 13px;
-    color: var(--text);
-    font-weight: 500;
-  }
-
-  .field.pending span {
-    color: var(--amber);
-    font-style: italic;
-  }
-
-  /* ── CONNECTOR ────────────────────────── */
-  .connector {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 4px 0;
-    gap: 0;
-    position: relative;
-    z-index: 1;
-  }
-
-  .connector-line {
-    width: 2px;
-    height: 20px;
-    background: var(--border);
-  }
-
-  .connector-label {
-    background: var(--bg);
-    border: 1.5px solid var(--border);
-    border-radius: 4px;
-    padding: 3px 10px;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 11px;
-    color: var(--muted);
-    letter-spacing: 0.06em;
-    white-space: nowrap;
-  }
-
-  /* ── MULTIPLICATION CHAIN ─────────────── */
-  .calc-chain {
-    max-width: 900px;
-    margin: 28px auto 0;
-    background: var(--surface);
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-    padding: 20px 24px;
-  }
-
-  .calc-chain h3 {
-    font-size: 12px;
-    font-family: 'IBM Plex Mono', monospace;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--muted);
-    margin-bottom: 16px;
-  }
-
-  .chain {
-    display: flex;
-    align-items: center;
-    gap: 0;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .chain-item {
-    background: var(--gray-light);
-    border: 1.5px solid var(--border);
-    border-radius: 6px;
-    padding: 10px 14px;
-    text-align: center;
-    min-width: 130px;
-  }
-
-  .chain-item .ci-label {
-    font-size: 11px;
-    color: var(--muted);
-    margin-bottom: 4px;
-  }
-
-  .chain-item .ci-value {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--text);
-  }
-
-  .chain-item .ci-value.pending {
-    color: var(--amber);
-    font-size: 12px;
-  }
-
-  .chain-op {
-    font-size: 20px;
-    color: var(--muted);
-    font-weight: 300;
-    padding: 0 2px;
-  }
-
-  .chain-result {
-    background: var(--blue-light);
-    border: 1.5px solid #93c5fd;
-    border-radius: 6px;
-    padding: 10px 16px;
-    text-align: center;
-    min-width: 160px;
-  }
-
-  .chain-result .ci-label { font-size: 11px; color: var(--blue); margin-bottom: 4px; }
-  .chain-result .ci-value {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--blue);
-  }
-
-  /* ── DECISION OUTCOMES ────────────────── */
-  .decision-row {
-    max-width: 900px;
-    margin: 16px auto 0;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-
-  .outcome {
-    border-radius: 8px;
-    padding: 16px 18px;
-    border: 1.5px solid;
-  }
-
-  .outcome.escalate {
-    background: var(--red-light);
-    border-color: #fca5a5;
-  }
-
-  .outcome.hold {
-    background: var(--green-light);
-    border-color: #86efac;
-  }
-
-  .outcome .out-header {
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    margin-bottom: 6px;
-  }
-
-  .outcome.escalate .out-header { color: var(--red); }
-  .outcome.hold .out-header { color: var(--green); }
-
-  .outcome p {
-    font-size: 12.5px;
-    color: var(--muted);
-    line-height: 1.6;
-  }
-
-  /* ── STATUS CHIPS ─────────────────────── */
-  .chip {
-    display: inline-block;
-    font-size: 11px;
-    font-family: 'IBM Plex Mono', monospace;
-    padding: 2px 8px;
-    border-radius: 3px;
-    font-weight: 500;
-  }
-  .chip.known { background: var(--blue-light); color: var(--blue); }
-  .chip.pending { background: var(--amber-light); color: var(--amber); }
-  .chip.testing { background: var(--purple-light); color: var(--purple); }
-
-  /* layer colors */
-  .l1 .layer-badge { background: #dbeafe; color: #1e40af; }
-  .l1 .layer-value { background: #dbeafe; color: #1e40af; }
-
-  .l2 .layer-badge { background: #fce7f3; color: #9d174d; }
-  .l2 .layer-value { background: #fce7f3; color: #9d174d; }
-
-  .l3 .layer-badge { background: var(--purple-light); color: var(--purple); }
-  .l3 .layer-value { background: var(--purple-light); color: var(--purple); }
-  .l3 .layer-value.pending { background: var(--amber-light); color: var(--amber); }
+/* badge palette */
+.b0{background:#dbeafe;color:#1e40af}
+.b1{background:#fce7f3;color:#9d174d}
+.b2{background:#ede9fe;color:#5b21b6}
+.b3{background:#d1fae5;color:#065f46}
+.b4{background:#fef3c7;color:#92400e}
+.b5{background:#e0f2fe;color:#0369a1}
+.b6{background:#ffe4e6;color:#9f1239}
+.b7{background:#f3f4f6;color:#374151}
 </style>
 </head>
 <body>
@@ -385,229 +115,336 @@
 <div class="page-header">
   <div class="label">Quality Engineering · Nonconformance Decision Framework</div>
   <h1>NC Escalation Decision Pathway — Camera Module Void</h1>
-  <p>Layered probability analysis to determine whether estimated patient harm rate exceeds the 0.5% escalation threshold. Three multiplicative occurrence factors must be resolved before a disposition decision can be made.</p>
+  <p>Layered probability analysis to determine whether estimated patient harm rate exceeds the escalation threshold. Add, remove, and edit layers freely. All changes persist across sessions via browser storage.</p>
 </div>
 
-<div class="threshold-banner">
-  <div class="icon">⚠️</div>
-  <div class="text">
-    <strong>Escalation Threshold: P(patient harm) &gt; 0.5%</strong>
-    <span>If the combined probability across all three layers exceeds this threshold, the nonconformance requires formal escalation per site NC procedure.</span>
+<div class="threshold-bar">
+  <div class="ticon">⚠️</div>
+  <div class="ttext">
+    <strong>Escalation Threshold: P(patient harm) &gt; <span id="threshold-display">0.5</span>%</strong>
+    <span>If the combined probability across all layers exceeds this threshold, formal escalation is required per site NC procedure.</span>
+  </div>
+  <div class="threshold-edit">
+    <label>Threshold %</label>
+    <input type="number" id="threshold-input" min="0" max="100" step="0.01" value="0.5" oninput="onThresholdChange()">
   </div>
 </div>
 
-<div class="pathway">
+<div class="pathway" id="pathway"></div>
 
-  <!-- LAYER 1 -->
-  <div class="layer l1">
-    <div class="layer-header">
-      <div class="layer-badge">L1</div>
-      <div class="layer-title-block">
-        <div class="layer-title">Visual Defect Occurrence Rate</div>
-        <div class="layer-subtitle">P(visual defect present) — observed in incoming / in-process inspection</div>
-      </div>
-      <span class="chip known">KNOWN</span>
-      <div class="layer-value" id="l1val">Enter below</div>
-    </div>
-    <div class="layer-body">
-      <div class="field">
-        <label>Source</label>
-        <span>Inspection data / SPC records</span>
-      </div>
-      <div class="field">
-        <label>Estimated Rate</label>
-        <span>
-          <input type="number" id="l1input" min="0" max="100" step="0.01" placeholder="e.g. 5.00"
-            style="width:80px;font-family:'IBM Plex Mono',monospace;font-size:13px;border:1px solid #d1d5db;border-radius:4px;padding:3px 7px;"
-            oninput="recalc()"> %
-        </span>
-      </div>
-      <p class="note">This is the observed fraction of units exhibiting the visual anomaly (bright corner, surface irregularity, etc.) that prompted the deviation investigation.</p>
-    </div>
-  </div>
-
-  <!-- CONNECTOR -->
-  <div class="connector">
-    <div class="connector-line"></div>
-    <div class="connector-label">× subset with true structural void</div>
-    <div class="connector-line"></div>
-  </div>
-
-  <!-- LAYER 2 -->
-  <div class="layer l2">
-    <div class="layer-header">
-      <div class="layer-badge">L2</div>
-      <div class="layer-title-block">
-        <div class="layer-title">True Void Conditional Rate</div>
-        <div class="layer-subtitle">P(true void | visual defect) — fraction of visual defects confirmed as structurally significant voids</div>
-      </div>
-      <span class="chip known">KNOWN</span>
-      <div class="layer-value" id="l2val">Enter below</div>
-    </div>
-    <div class="layer-body">
-      <div class="field">
-        <label>Source</label>
-        <span>Cross-section / CT / teardown analysis</span>
-      </div>
-      <div class="field">
-        <label>Confirmed Rate</label>
-        <span>
-          <input type="number" id="l2input" min="0" max="100" step="0.01" placeholder="e.g. 30.00"
-            style="width:80px;font-family:'IBM Plex Mono',monospace;font-size:13px;border:1px solid #d1d5db;border-radius:4px;padding:3px 7px;"
-            oninput="recalc()"> %
-        </span>
-      </div>
-      <p class="note">Not every visual defect will have a true void with structural consequence. This factor narrows to only those units where the void geometry could plausibly affect optical or mechanical performance.</p>
-    </div>
-  </div>
-
-  <!-- CONNECTOR -->
-  <div class="connector">
-    <div class="connector-line"></div>
-    <div class="connector-label">× probability of functional failure over scope life</div>
-    <div class="connector-line"></div>
-  </div>
-
-  <!-- LAYER 3 -->
-  <div class="layer l3">
-    <div class="layer-header">
-      <div class="layer-badge">L3</div>
-      <div class="layer-title-block">
-        <div class="layer-title">Probability of Functional Failure</div>
-        <div class="layer-subtitle">P(failure over scope life | true void) — currently under reliability testing</div>
-      </div>
-      <span class="chip testing">TESTING IN PROGRESS</span>
-      <div class="layer-value pending" id="l3val">TBD</div>
-    </div>
-    <div class="layer-body">
-      <div class="field">
-        <label>Source</label>
-        <span>Accelerated life / functional testing</span>
-      </div>
-      <div class="field pending">
-        <label>Estimated Rate</label>
-        <span>
-          <input type="number" id="l3input" min="0" max="100" step="0.01" placeholder="TBD"
-            style="width:80px;font-family:'IBM Plex Mono',monospace;font-size:13px;border:1px solid #d1d5db;border-radius:4px;padding:3px 7px;"
-            oninput="recalc()"> % <em style="font-size:11px;color:#9ca3af">(optional — use for scenario modeling)</em>
-        </span>
-      </div>
-      <p class="note">This is the unknown quantity driving the open investigation. Testing must characterize whether a void of confirmed geometry will cause optical degradation, delamination, or other functional failure within the expected service life of the endoscope.</p>
-    </div>
-  </div>
-
+<div class="add-layer-wrap">
+  <button class="add-btn" onclick="addLayer()">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    Add probability layer
+  </button>
 </div>
 
-<!-- CALCULATION CHAIN -->
 <div class="calc-chain">
   <h3>Combined Risk Estimate — P(patient harm)</h3>
-  <div class="chain">
-    <div class="chain-item">
-      <div class="ci-label">L1 — Visual Defect</div>
-      <div class="ci-value" id="c1">—</div>
-    </div>
-    <div class="chain-op">×</div>
-    <div class="chain-item">
-      <div class="ci-label">L2 — True Void</div>
-      <div class="ci-value" id="c2">—</div>
-    </div>
-    <div class="chain-op">×</div>
-    <div class="chain-item">
-      <div class="ci-label">L3 — Functional Failure</div>
-      <div class="ci-value pending" id="c3">TBD</div>
-    </div>
-    <div class="chain-op">=</div>
-    <div class="chain-result">
-      <div class="ci-label">Est. P(harm)</div>
-      <div class="ci-value" id="result">—</div>
-    </div>
-  </div>
-  <div id="verdict" style="margin-top:14px;font-size:12.5px;color:#6b7280;font-style:italic;">
-    Enter values above to calculate. L3 can be modeled ahead of test completion to identify the break-even threshold.
-  </div>
+  <div class="chain" id="chain"></div>
+  <div id="verdict">Enter values above to calculate.</div>
 </div>
 
-<!-- DECISION OUTCOMES -->
 <div class="decision-row">
   <div class="outcome escalate">
     <div class="out-header">🔴 ESCALATE — Formal NC Review Required</div>
-    <p>Combined P(harm) exceeds 0.5% threshold. Initiate safety assessment, notify QA management, evaluate field impact, and determine whether a customer notification or recall evaluation is warranted per DOP/SOP requirements.</p>
+    <p>Combined P(harm) exceeds threshold. Initiate safety assessment, notify QA management, evaluate field impact, and determine whether customer notification or recall evaluation is warranted per DOP/SOP requirements.</p>
   </div>
   <div class="outcome hold">
-    <div class="out-header">🟢 HOLD PENDING L3 DATA — No Immediate Escalation</div>
-    <p>L1 × L2 product is below or borderline the threshold. Final disposition pending L3 testing results. Document interim risk rationale and set a defined decision deadline tied to testing completion.</p>
+    <div class="out-header">🟢 HOLD / MONITOR — No Immediate Escalation</div>
+    <p>Combined estimate is below threshold. Document interim risk rationale. If any layer is still pending, set a defined decision deadline tied to testing completion and record the break-even criterion.</p>
   </div>
 </div>
 
+<div class="save-indicator" id="save-ind">Saved ✓</div>
+
 <script>
-  function fmt(v) {
-    return v.toFixed(4) + '%';
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let layers = [];
+let threshold = 0.5;
+let saveTimer = null;
+let nextId = 100;
+
+const DEFAULTS = [
+  { id:1, title:"Visual Defect Occurrence Rate",
+    subtitle:"P(visual defect present) — observed in incoming / in-process inspection",
+    source:"Inspection data / SPC records",
+    note:"Observed fraction of units exhibiting the visual anomaly (bright corner, surface irregularity, etc.) that prompted the deviation investigation.",
+    rate:"", status:"known", connector:"× subset with true structural void" },
+  { id:2, title:"True Void Conditional Rate",
+    subtitle:"P(true void | visual defect) — fraction of visual defects confirmed as structurally significant voids",
+    source:"Cross-section / CT / teardown analysis",
+    note:"Not every visual defect will have a true void with structural consequence. This factor narrows to units where the void geometry could plausibly affect optical or mechanical performance.",
+    rate:"", status:"known", connector:"× probability of functional failure over scope life" },
+  { id:3, title:"Probability of Functional Failure",
+    subtitle:"P(failure over scope life | true void) — currently under reliability testing",
+    source:"Accelerated life / functional testing",
+    note:"The unknown quantity driving the open investigation. Testing must characterize whether a void of confirmed geometry will cause optical degradation, delamination, or other functional failure within the expected service life.",
+    rate:"", status:"testing", connector:"" }
+];
+
+// ── INDEXEDDB ─────────────────────────────────────────────────────────────────
+const DB_NAME = 'nc_pathway_v1', STORE = 'kv';
+let db = null;
+
+function openDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB_NAME, 1);
+    r.onupgradeneeded = e => e.target.result.createObjectStore(STORE);
+    r.onsuccess = e => { db = e.target.result; res(db); };
+    r.onerror = () => rej(r.error);
+  });
+}
+function dbGet(k) {
+  return new Promise((res, rej) => {
+    const r = db.transaction(STORE,'readonly').objectStore(STORE).get(k);
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+function dbSet(k, v) {
+  return new Promise((res, rej) => {
+    const r = db.transaction(STORE,'readwrite').objectStore(STORE).put(v, k);
+    r.onsuccess = () => res(); r.onerror = () => rej(r.error);
+  });
+}
+
+// ── PERSISTENCE ───────────────────────────────────────────────────────────────
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      await dbSet('layers', JSON.parse(JSON.stringify(layers)));
+      await dbSet('threshold', threshold);
+      const el = document.getElementById('save-ind');
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 1800);
+    } catch(e) { console.warn('Save error', e); }
+  }, 500);
+}
+
+async function loadState() {
+  try {
+    const sl = await dbGet('layers');
+    const st = await dbGet('threshold');
+    layers = (sl && sl.length) ? sl : JSON.parse(JSON.stringify(DEFAULTS));
+    if (st != null) threshold = st;
+  } catch(e) {
+    layers = JSON.parse(JSON.stringify(DEFAULTS));
   }
+  // ensure nextId is beyond any saved id
+  layers.forEach(l => { if (l.id >= nextId) nextId = l.id + 1; });
+  document.getElementById('threshold-input').value = threshold;
+  document.getElementById('threshold-display').textContent = threshold;
+  renderAll();
+}
 
-  function recalc() {
-    const l1 = parseFloat(document.getElementById('l1input').value);
-    const l2 = parseFloat(document.getElementById('l2input').value);
-    const l3 = parseFloat(document.getElementById('l3input').value);
+// ── LAYER OPS ─────────────────────────────────────────────────────────────────
+function addLayer() {
+  const id = nextId++;
+  layers.push({ id, title:"", subtitle:"", source:"", note:"", rate:"", status:"pending", connector:"× [define relationship]" });
+  // previous last layer gets a default connector if empty
+  if (layers.length >= 2) {
+    const prev = layers[layers.length - 2];
+    if (!prev.connector) prev.connector = "× [define relationship]";
+  }
+  renderAll();
+  scheduleSave();
+  setTimeout(() => { const el = document.getElementById('t-'+id); if(el) el.focus(); }, 30);
+}
 
-    // Update display badges
-    const l1val = document.getElementById('l1val');
-    const l2val = document.getElementById('l2val');
-    const l3val = document.getElementById('l3val');
-    const c1 = document.getElementById('c1');
-    const c2 = document.getElementById('c2');
-    const c3 = document.getElementById('c3');
-    const result = document.getElementById('result');
-    const verdict = document.getElementById('verdict');
+function removeLayer(id) {
+  if (layers.length <= 1) return;
+  layers = layers.filter(l => l.id !== id);
+  renderAll();
+  scheduleSave();
+}
 
-    if (!isNaN(l1)) {
-      l1val.textContent = l1.toFixed(2) + '%';
-      c1.textContent = l1.toFixed(2) + '%';
+function setField(id, field, val) {
+  const l = layers.find(x => x.id === id);
+  if (l) l[field] = val;
+  if (field === 'rate' || field === 'status') recalc();
+  scheduleSave();
+}
+
+function onThresholdChange() {
+  const v = parseFloat(document.getElementById('threshold-input').value);
+  if (!isNaN(v) && v >= 0) {
+    threshold = v;
+    document.getElementById('threshold-display').textContent = threshold;
+    recalc();
+    scheduleSave();
+  }
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+const BADGES = ['b0','b1','b2','b3','b4','b5','b6','b7'];
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function statusClass(s) {
+  return s === 'known' ? 's-known' : s === 'testing' ? 's-testing' : 's-pending';
+}
+
+function renderAll() {
+  const container = document.getElementById('pathway');
+  container.innerHTML = '';
+  layers.forEach((layer, idx) => {
+    const isLast = idx === layers.length - 1;
+    const bc = BADGES[idx % BADGES.length];
+    // Card
+    const div = document.createElement('div');
+    div.className = 'layer';
+    div.innerHTML = `
+      <div class="layer-header">
+        <div class="layer-badge ${bc}">L${idx+1}</div>
+        <div class="layer-main">
+          <div class="layer-top-row">
+            <input class="layer-title-input" id="t-${layer.id}" value="${esc(layer.title)}"
+              placeholder="Layer name / event description"
+              oninput="setField(${layer.id},'title',this.value)">
+            <div class="layer-controls">
+              <select class="status-select ${statusClass(layer.status)}"
+                onchange="this.className='status-select '+statusClass(this.value);setField(${layer.id},'status',this.value)">
+                <option value="known"   ${layer.status==='known'   ?'selected':''}>KNOWN</option>
+                <option value="pending" ${layer.status==='pending' ?'selected':''}>PENDING</option>
+                <option value="testing" ${layer.status==='testing' ?'selected':''}>TESTING</option>
+              </select>
+              ${layers.length > 1 ? `<button class="del-btn" onclick="removeLayer(${layer.id})" title="Remove layer">✕</button>` : ''}
+            </div>
+          </div>
+          <input class="layer-subtitle-input" value="${esc(layer.subtitle)}"
+            placeholder="Conditional probability description, e.g. P(A | B)"
+            oninput="setField(${layer.id},'subtitle',this.value)">
+        </div>
+      </div>
+      <div class="layer-body">
+        <div class="field">
+          <label>Data Source</label>
+          <input class="source-input" value="${esc(layer.source)}"
+            placeholder="e.g. Inspection records, teardown data…"
+            oninput="setField(${layer.id},'source',this.value)">
+        </div>
+        <div class="field">
+          <label>Estimated Rate</label>
+          <div class="rate-row">
+            <input class="rate-input" type="number" min="0" max="100" step="0.0001"
+              value="${esc(layer.rate)}"
+              placeholder="${layer.status==='testing'||layer.status==='pending' ? 'TBD' : '0.00'}"
+              oninput="setField(${layer.id},'rate',this.value)">
+            <span class="rate-unit">%</span>
+          </div>
+        </div>
+        <textarea class="note-input" placeholder="Notes, assumptions, open questions…"
+          oninput="setField(${layer.id},'note',this.value)">${esc(layer.note)}</textarea>
+      </div>
+    `;
+    container.appendChild(div);
+
+    if (!isLast) {
+      const conn = document.createElement('div');
+      conn.className = 'connector';
+      conn.innerHTML = `
+        <div class="connector-line"></div>
+        <input class="connector-input" value="${esc(layer.connector)}"
+          placeholder="× describe relationship to next layer"
+          oninput="setField(${layer.id},'connector',this.value)">
+        <div class="connector-line"></div>
+      `;
+      container.appendChild(conn);
     }
-    if (!isNaN(l2)) {
-      l2val.textContent = l2.toFixed(2) + '%';
-      c2.textContent = l2.toFixed(2) + '%';
+  });
+  recalc();
+}
+
+function statusClass(s) {
+  return s === 'known' ? 's-known' : s === 'testing' ? 's-testing' : 's-pending';
+}
+
+// ── RECALC ────────────────────────────────────────────────────────────────────
+function fmt(v) {
+  if (v === 0) return '0%';
+  if (v < 0.00001) return v.toExponential(2) + '%';
+  if (v < 0.001) return v.toFixed(6) + '%';
+  return v.toFixed(4) + '%';
+}
+
+function recalc() {
+  const chainEl = document.getElementById('chain');
+  const verdictEl = document.getElementById('verdict');
+  chainEl.innerHTML = '';
+
+  const vals = layers.map(l => {
+    const v = parseFloat(l.rate);
+    return (l.rate !== '' && !isNaN(v)) ? v : null;
+  });
+
+  const knownVals = vals.filter(v => v !== null);
+  const hasTBD = vals.some(v => v === null);
+  const allKnown = !hasTBD && layers.length > 0;
+
+  // Build chain display
+  layers.forEach((layer, idx) => {
+    const v = vals[idx];
+    const item = document.createElement('div');
+    item.className = 'chain-item';
+    const short = layer.title ? (layer.title.length > 16 ? layer.title.slice(0,14)+'…' : layer.title) : `L${idx+1}`;
+    item.innerHTML = `<div class="ci-label">${esc(short)}</div>
+      <div class="ci-val${v===null?' tbd':''}">${v !== null ? v.toFixed(2)+'%' : 'TBD'}</div>`;
+    chainEl.appendChild(item);
+    if (idx < layers.length - 1) {
+      const op = document.createElement('div');
+      op.className = 'chain-op'; op.textContent = '×';
+      chainEl.appendChild(op);
     }
+  });
 
-    const hasL3 = !isNaN(l3) && document.getElementById('l3input').value !== '';
+  const eq = document.createElement('div');
+  eq.className = 'chain-op'; eq.textContent = '=';
+  chainEl.appendChild(eq);
 
-    if (hasL3) {
-      l3val.textContent = l3.toFixed(2) + '%';
-      c3.textContent = l3.toFixed(2) + '%';
-      c3.classList.remove('pending');
+  const res = document.createElement('div');
+  res.className = 'chain-result';
+
+  if (allKnown) {
+    const product = vals.reduce((acc, v) => acc * (v / 100), 1) * 100;
+    const exceeds = product > threshold;
+    const color = exceeds ? 'var(--red)' : 'var(--green)';
+    res.innerHTML = `<div class="ci-label">Est. P(harm)</div>
+      <div class="ci-val" style="color:${color}">${fmt(product)}</div>`;
+    verdictEl.innerHTML = exceeds
+      ? `<strong style="color:var(--red)">⚠ Est. P(harm) = ${fmt(product)} — EXCEEDS ${threshold}% threshold. Escalation required.</strong>`
+      : `<strong style="color:var(--green)">✓ Est. P(harm) = ${fmt(product)} — Below ${threshold}% threshold. Document rationale and monitor pending data.</strong>`;
+  } else if (knownVals.length > 0) {
+    const knownProduct = knownVals.reduce((acc, v) => acc * (v / 100), 1) * 100;
+    const tbdCount = vals.filter(v => v === null).length;
+    res.innerHTML = `<div class="ci-label">Est. P(harm)</div><div class="ci-val tbd">Pending (${tbdCount} TBD)</div>`;
+
+    if (knownProduct > threshold) {
+      verdictEl.innerHTML = `Known layers already combine to <strong>${fmt(knownProduct)}</strong>, exceeding the ${threshold}% threshold. <strong style="color:var(--red)">Escalation is required regardless of pending layer values.</strong>`;
     } else {
-      l3val.textContent = 'TBD';
-      c3.textContent = 'TBD';
-      c3.classList.add('pending');
-    }
-
-    if (!isNaN(l1) && !isNaN(l2)) {
-      const partial = (l1 / 100) * (l2 / 100) * 100;
-
-      if (hasL3) {
-        const full = (l1 / 100) * (l2 / 100) * (l3 / 100) * 100;
-        result.textContent = fmt(full);
-        if (full > 0.5) {
-          result.style.color = '#991b1b';
-          verdict.innerHTML = `<strong style="color:#991b1b">⚠ Estimated P(harm) = ${fmt(full)} — EXCEEDS 0.5% threshold. Escalation required.</strong>`;
-        } else {
-          result.style.color = '#166534';
-          verdict.innerHTML = `<strong style="color:#166534">✓ Estimated P(harm) = ${fmt(full)} — Below 0.5% threshold with current L3 estimate. Continue monitoring; document rationale.</strong>`;
-        }
+      // break-even: remaining factor needed = threshold / knownProduct (both as fractions)
+      const remainingPct = (threshold / knownProduct) * 100;
+      if (tbdCount === 1) {
+        verdictEl.innerHTML = `Known layers combine to <strong>${fmt(knownProduct)}</strong>. Threshold is reached if the pending layer exceeds <strong style="color:var(--amber)">${remainingPct.toFixed(2)}%</strong>. Use this as your testing decision criterion.`;
       } else {
-        result.textContent = '—';
-        result.style.color = '#1d6fa4';
-        // Compute break-even L3
-        const breakeven = partial > 0 ? (0.5 / partial) * 100 : null;
-        if (breakeven !== null) {
-          if (breakeven >= 100) {
-            verdict.innerHTML = `L1 × L2 = <strong>${fmt(partial)}</strong>. Even at 100% L3 failure rate, combined P(harm) = <strong>${fmt(partial)}</strong>, which is <em style="color:#166534">below threshold</em>. L3 data will confirm, but current data suggests no escalation.`;
-          } else {
-            verdict.innerHTML = `L1 × L2 = <strong>${fmt(partial)}</strong>. Escalation threshold is reached if L3 functional failure rate exceeds <strong style="color:#b45309">${breakeven.toFixed(1)}%</strong>. Use this as the decision criterion when testing completes.`;
-          }
-        }
+        verdictEl.innerHTML = `Known layers combine to <strong>${fmt(knownProduct)}</strong>. The ${tbdCount} pending layers must multiply to exceed <strong style="color:var(--amber)">${remainingPct.toFixed(2)}%</strong> (combined) to trigger escalation.`;
       }
     }
+  } else {
+    res.innerHTML = `<div class="ci-label">Est. P(harm)</div><div class="ci-val tbd">—</div>`;
+    verdictEl.innerHTML = 'Enter at least one layer value to begin calculating.';
   }
+
+  chainEl.appendChild(res);
+}
+
+// ── BOOT ──────────────────────────────────────────────────────────────────────
+openDB().then(loadState).catch(() => {
+  layers = JSON.parse(JSON.stringify(DEFAULTS));
+  renderAll();
+});
 </script>
 </body>
 </html>
