@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NC Escalation Decision Pathway — Camera Module Void</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --border: #dde1e9;
+    --text: #1a1d23;
+    --muted: #6b7280;
+    --mono: #4b5563;
+    --blue: #1d6fa4;
+    --blue-light: #e8f2f9;
+    --amber: #b45309;
+    --amber-light: #fef3c7;
+    --green: #166534;
+    --green-light: #dcfce7;
+    --red: #991b1b;
+    --red-light: #fee2e2;
+    --purple: #5b21b6;
+    --purple-light: #ede9fe;
+    --gray-light: #f1f3f6;
+  }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 32px 24px 64px;
+    min-height: 100vh;
+  }
+
+  .page-header {
+    max-width: 900px;
+    margin: 0 auto 36px;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 20px;
+  }
+
+  .page-header .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .page-header h1 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .page-header p {
+    margin-top: 8px;
+    font-size: 13.5px;
+    color: var(--muted);
+    max-width: 640px;
+    line-height: 1.6;
+  }
+
+  /* ── THRESHOLD BANNER ─────────────────── */
+  .threshold-banner {
+    max-width: 900px;
+    margin: 0 auto 32px;
+    background: var(--amber-light);
+    border: 1.5px solid #fbbf24;
+    border-left: 5px solid var(--amber);
+    border-radius: 6px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .threshold-banner .icon {
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .threshold-banner .text strong {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--amber);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .threshold-banner .text span {
+    font-size: 12.5px;
+    color: #78350f;
+  }
+
+  /* ── MAIN LAYOUT ──────────────────────── */
+  .pathway {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* ── LAYER CARD ───────────────────────── */
+  .layer {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    overflow: visible;
+    position: relative;
+    transition: box-shadow 0.2s;
+  }
+
+  .layer:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+
+  .layer-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .layer-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .layer-title-block { flex: 1; }
+
+  .layer-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .layer-subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .layer-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .layer-body {
+    padding: 0 20px 18px 62px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.65;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 24px;
+  }
+
+  .layer-body .note {
+    grid-column: 1 / -1;
+    font-style: italic;
+    font-size: 12px;
+    color: #9ca3af;
+    margin-top: 2px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #9ca3af;
+    margin-bottom: 3px;
+  }
+
+  .field span {
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .field.pending span {
+    color: var(--amber);
+    font-style: italic;
+  }
+
+  /* ── CONNECTOR ────────────────────────── */
+  .connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4px 0;
+    gap: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .connector-line {
+    width: 2px;
+    height: 20px;
+    background: var(--border);
+  }
+
+  .connector-label {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  /* ── MULTIPLICATION CHAIN ─────────────── */
+  .calc-chain {
+    max-width: 900px;
+    margin: 28px auto 0;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+  }
+
+  .calc-chain h3 {
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .chain {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chain-item {
+    background: var(--gray-light);
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    text-align: center;
+    min-width: 130px;
+  }
+
+  .chain-item .ci-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .chain-item .ci-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .chain-item .ci-value.pending {
+    color: var(--amber);
+    font-size: 12px;
+  }
+
+  .chain-op {
+    font-size: 20px;
+    color: var(--muted);
+    font-weight: 300;
+    padding: 0 2px;
+  }
+
+  .chain-result {
+    background: var(--blue-light);
+    border: 1.5px solid #93c5fd;
+    border-radius: 6px;
+    padding: 10px 16px;
+    text-align: center;
+    min-width: 160px;
+  }
+
+  .chain-result .ci-label { font-size: 11px; color: var(--blue); margin-bottom: 4px; }
+  .chain-result .ci-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--blue);
+  }
+
+  /* ── DECISION OUTCOMES ────────────────── */
+  .decision-row {
+    max-width: 900px;
+    margin: 16px auto 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .outcome {
+    border-radius: 8px;
+    padding: 16px 18px;
+    border: 1.5px solid;
+  }
+
+  .outcome.escalate {
+    background: var(--red-light);
+    border-color: #fca5a5;
+  }
+
+  .outcome.hold {
+    background: var(--green-light);
+    border-color: #86efac;
+  }
+
+  .outcome .out-header {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+
+  .outcome.escalate .out-header { color: var(--red); }
+  .outcome.hold .out-header { color: var(--green); }
+
+  .outcome p {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ── STATUS CHIPS ─────────────────────── */
+  .chip {
+    display: inline-block;
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-weight: 500;
+  }
+  .chip.known { background: var(--blue-light); color: var(--blue); }
+  .chip.pending { background: var(--amber-light); color: var(--amber); }
+  .chip.testing { background: var(--purple-light); color: var(--purple); }
+
+  /* layer colors */
+  .l1 .layer-badge { background: #dbeafe; color: #1e40af; }
+  .l1 .layer-value { background: #dbeafe; color: #1e40af; }
+
+  .l2 .layer-badge { background: #fce7f3; color: #9d174d; }
+  .l2 .layer-value { background: #fce7f3; color: #9d174d; }
+
+  .l3 .layer-badge { background: var(--purple-light); color: var(--purple); }
+  .l3 .layer-value { background: var(--purple-light); color: var(--purple); }
+  .l3 .layer-value.pending { background: var(--amber-light); color: var(--amber); }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="label">Quality Engineering · Nonconformance Decision Framework</div>
+  <h1>NC Escalation Decision Pathway — Camera Module Void</h1>
+  <p>Layered probability analysis to determine whether estimated patient harm rate exceeds the 0.5% escalation threshold. Three multiplicative occurrence factors must be resolved before a disposition decision can be made.</p>
+</div>
+
+<div class="threshold-banner">
+  <div class="icon">⚠️</div>
+  <div class="text">
+    <strong>Escalation Threshold: P(patient harm) &gt; 0.5%</strong>
+    <span>If the combined probability across all three layers exceeds this threshold, the nonconformance requires formal escalation per site NC procedure.</span>
+  </div>
+</div>
+
+<div class="pathway">
+
+  <!-- LAYER 1 -->
+  <div class="layer l1">
+    <div class="layer-header">
+      <div class="layer-badge">L1</div>
+      <div class="layer-title-block">
+        <div class="layer-title">Visual Defect Occurrence Rate</div>
+        <div class="layer-subtitle">P(visual defect present) — observed in incoming / in-process inspection</div>
+      </div>
+      <span class="chip known">KNOWN</span>
+      <div class="layer-value" id="l1val">Enter below</div>
+    </div>
+    <div class="layer-body">
+      <div class="field">
+        <label>Source</label>
+        <span>Inspection data / SPC records</span>
+      </div>
+      <div class="field">
+        <label>Estimated Rate</label>
+        <span>
+          <input type="number" id="l1input" min="0" max="100" step="0.01" placeholder="e.g. 5.00"
+            style="width:80px;font-family:'IBM Plex Mono',monospace;font-size:13px;border:1px solid #d1d5db;border-radius:4px;padding:3px 7px;"
+            oninput="recalc()"> %
+        </span>
+      </div>
+      <p class="note">This is the observed fraction of units exhibiting the visual anomaly (bright corner, surface irregularity, etc.) that prompted the deviation investigation.</p>
+    </div>
+  </div>
+
+  <!-- CONNECTOR -->
+  <div class="connector">
+    <div class="connector-line"></div>
+    <div class="connector-label">× subset with true structural void</div>
+    <div class="connector-line"></div>
+  </div>
+
+  <!-- LAYER 2 -->
+  <div class="layer l2">
+    <div class="layer-header">
+      <div class="layer-badge">L2</div>
+      <div class="layer-title-block">
+        <div class="layer-title">True Void Conditional Rate</div>
+        <div class="layer-subtitle">P(true void | visual defect) — fraction of visual defects confirmed as structurally significant voids</div>
+      </div>
+      <span class="chip known">KNOWN</span>
+      <div class="layer-value" id="l2val">Enter below</div>
+    </div>
+    <div class="layer-body">
+      <div class="field">
+        <label>Source</label>
+        <span>Cross-section / CT / teardown analysis</span>
+      </div>
+      <div class="field">
+        <label>Confirmed Rate</label>
+        <span>
+          <input type="number" id="l2input" min="0" max="100" step="0.01" placeholder="e.g. 30.00"
+            style="width:80px;font-family:'IBM Plex Mono',monospace;font-size:13px;border:1px solid #d1d5db;border-radius:4px;padding:3px 7px;"
+            oninput="recalc()"> %
+        </span>
+      </div>
+      <p class="note">Not every visual defect will have a true void with structural consequence. This factor narrows to only those units where the void geometry could plausibly affect optical or mechanical performance.</p>
+    </div>
+  </div>
+
+  <!-- CONNECTOR -->
+  <div class="connector">
+    <div class="connector-line"></div>
+    <div class="connector-label">× probability of functional failure over scope life</div>
+    <div class="connector-line"></div>
+  </div>
+
+  <!-- LAYER 3 -->
+  <div class="layer l3">
+    <div class="layer-header">
+      <div class="layer-badge">L3</div>
+      <div class="layer-title-block">
+        <div class="layer-title">Probability of Functional Failure</div>
+        <div class="layer-subtitle">P(failure over scope life | true void) — currently under reliability testing</div>
+      </div>
+      <span class="chip testing">TESTING IN PROGRESS</span>
+      <div class="layer-value pending" id="l3val">TBD</div>
+    </div>
+    <div class="layer-body">
+      <div class="field">
+        <label>Source</label>
+        <span>Accelerated life / functional testing</span>
+      </div>
+      <div class="field pending">
+        <label>Estimated Rate</label>
+        <span>
+          <input type="number" id="l3input" min="0" max="100" step="0.01" placeholder="TBD"
+            style="width:80px;font-family:'IBM Plex Mono',monospace;font-size:13px;border:1px solid #d1d5db;border-radius:4px;padding:3px 7px;"
+            oninput="recalc()"> % <em style="font-size:11px;color:#9ca3af">(optional — use for scenario modeling)</em>
+        </span>
+      </div>
+      <p class="note">This is the unknown quantity driving the open investigation. Testing must characterize whether a void of confirmed geometry will cause optical degradation, delamination, or other functional failure within the expected service life of the endoscope.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- CALCULATION CHAIN -->
+<div class="calc-chain">
+  <h3>Combined Risk Estimate — P(patient harm)</h3>
+  <div class="chain">
+    <div class="chain-item">
+      <div class="ci-label">L1 — Visual Defect</div>
+      <div class="ci-value" id="c1">—</div>
+    </div>
+    <div class="chain-op">×</div>
+    <div class="chain-item">
+      <div class="ci-label">L2 — True Void</div>
+      <div class="ci-value" id="c2">—</div>
+    </div>
+    <div class="chain-op">×</div>
+    <div class="chain-item">
+      <div class="ci-label">L3 — Functional Failure</div>
+      <div class="ci-value pending" id="c3">TBD</div>
+    </div>
+    <div class="chain-op">=</div>
+    <div class="chain-result">
+      <div class="ci-label">Est. P(harm)</div>
+      <div class="ci-value" id="result">—</div>
+    </div>
+  </div>
+  <div id="verdict" style="margin-top:14px;font-size:12.5px;color:#6b7280;font-style:italic;">
+    Enter values above to calculate. L3 can be modeled ahead of test completion to identify the break-even threshold.
+  </div>
+</div>
+
+<!-- DECISION OUTCOMES -->
+<div class="decision-row">
+  <div class="outcome escalate">
+    <div class="out-header">🔴 ESCALATE — Formal NC Review Required</div>
+    <p>Combined P(harm) exceeds 0.5% threshold. Initiate safety assessment, notify QA management, evaluate field impact, and determine whether a customer notification or recall evaluation is warranted per DOP/SOP requirements.</p>
+  </div>
+  <div class="outcome hold">
+    <div class="out-header">🟢 HOLD PENDING L3 DATA — No Immediate Escalation</div>
+    <p>L1 × L2 product is below or borderline the threshold. Final disposition pending L3 testing results. Document interim risk rationale and set a defined decision deadline tied to testing completion.</p>
+  </div>
+</div>
+
+<script>
+  function fmt(v) {
+    return v.toFixed(4) + '%';
+  }
+
+  function recalc() {
+    const l1 = parseFloat(document.getElementById('l1input').value);
+    const l2 = parseFloat(document.getElementById('l2input').value);
+    const l3 = parseFloat(document.getElementById('l3input').value);
+
+    // Update display badges
+    const l1val = document.getElementById('l1val');
+    const l2val = document.getElementById('l2val');
+    const l3val = document.getElementById('l3val');
+    const c1 = document.getElementById('c1');
+    const c2 = document.getElementById('c2');
+    const c3 = document.getElementById('c3');
+    const result = document.getElementById('result');
+    const verdict = document.getElementById('verdict');
+
+    if (!isNaN(l1)) {
+      l1val.textContent = l1.toFixed(2) + '%';
+      c1.textContent = l1.toFixed(2) + '%';
+    }
+    if (!isNaN(l2)) {
+      l2val.textContent = l2.toFixed(2) + '%';
+      c2.textContent = l2.toFixed(2) + '%';
+    }
+
+    const hasL3 = !isNaN(l3) && document.getElementById('l3input').value !== '';
+
+    if (hasL3) {
+      l3val.textContent = l3.toFixed(2) + '%';
+      c3.textContent = l3.toFixed(2) + '%';
+      c3.classList.remove('pending');
+    } else {
+      l3val.textContent = 'TBD';
+      c3.textContent = 'TBD';
+      c3.classList.add('pending');
+    }
+
+    if (!isNaN(l1) && !isNaN(l2)) {
+      const partial = (l1 / 100) * (l2 / 100) * 100;
+
+      if (hasL3) {
+        const full = (l1 / 100) * (l2 / 100) * (l3 / 100) * 100;
+        result.textContent = fmt(full);
+        if (full > 0.5) {
+          result.style.color = '#991b1b';
+          verdict.innerHTML = `<strong style="color:#991b1b">⚠ Estimated P(harm) = ${fmt(full)} — EXCEEDS 0.5% threshold. Escalation required.</strong>`;
+        } else {
+          result.style.color = '#166534';
+          verdict.innerHTML = `<strong style="color:#166534">✓ Estimated P(harm) = ${fmt(full)} — Below 0.5% threshold with current L3 estimate. Continue monitoring; document rationale.</strong>`;
+        }
+      } else {
+        result.textContent = '—';
+        result.style.color = '#1d6fa4';
+        // Compute break-even L3
+        const breakeven = partial > 0 ? (0.5 / partial) * 100 : null;
+        if (breakeven !== null) {
+          if (breakeven >= 100) {
+            verdict.innerHTML = `L1 × L2 = <strong>${fmt(partial)}</strong>. Even at 100% L3 failure rate, combined P(harm) = <strong>${fmt(partial)}</strong>, which is <em style="color:#166534">below threshold</em>. L3 data will confirm, but current data suggests no escalation.`;
+          } else {
+            verdict.innerHTML = `L1 × L2 = <strong>${fmt(partial)}</strong>. Escalation threshold is reached if L3 functional failure rate exceeds <strong style="color:#b45309">${breakeven.toFixed(1)}%</strong>. Use this as the decision criterion when testing completes.`;
+          }
+        }
+      }
+    }
+  }
+</script>
+</body>
+</html>
